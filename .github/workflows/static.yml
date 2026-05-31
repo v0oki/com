@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Приглашение на свидание ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 48px;
+            padding: 40px 32px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            margin-bottom: 16px;
+            color: #c2185b;
+            font-weight: 700;
+        }
+
+        .heart-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .question {
+            font-size: 1.7rem;
+            margin-bottom: 40px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .buttons-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-family: inherit;
+        }
+
+        .btn-yes {
+            background: #4caf50;
+            color: white;
+            position: relative;
+        }
+
+        .btn-yes:hover {
+            background: #45a049;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-no {
+            background: #f44336;
+            color: white;
+            position: relative;
+            transition: left 0.15s linear, top 0.15s linear, transform 0.1s;
+        }
+
+        /* Контейнер для относительного позиционирования */
+        .no-btn-container {
+            display: inline-block;
+            position: relative;
+        }
+
+        #noButton {
+            transition: all 0.12s cubic-bezier(0.2, 1.2, 0.8, 1);
+        }
+
+        /* Анимация для успешного ответа */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.4s;
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 48px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            margin: 20px;
+            animation: bounce 0.5s;
+        }
+
+        .success-card h2 {
+            font-size: 2rem;
+            color: #c2185b;
+            margin: 20px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            background: #c2185b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 30px 20px;
+            }
+            h1 { font-size: 1.8rem; }
+            .question { font-size: 1.3rem; }
+            .btn { padding: 10px 24px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <div class="heart-emoji">💖🥰💖</div>
+    <h1>Особое приглашение</h1>
+    <div class="question">Ты пойдешь со мной на свидание?</div>
+    
+    <div class="buttons-wrapper">
+        <button class="btn btn-yes" id="yesButton">💕 ДА 💕</button>
+        <div class="no-btn-container">
+            <button class="btn btn-no" id="noButton">😈 НЕТ 😈</button>
+        </div>
+    </div>
+    <footer>Попробуй нажать "НЕТ" — поймай меня 😜</footer>
+</div>
+
+<script>
+    // DOM элементы
+    const yesBtn = document.getElementById('yesButton');
+    const noBtn = document.getElementById('noButton');
+    const container = document.getElementById('app');
+    
+    // Функция для случайного перемещения кнопки "Нет"
+    function moveNoButton() {
+        // Получаем родительский контейнер кнопки и его размеры
+        const wrapper = document.querySelector('.buttons-wrapper');
+        const noContainer = document.querySelector('.no-btn-container');
+        const wrapperRect = wrapper.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+        const noBtnRect = noBtn.getBoundingClientRect();
+        
+        // Размеры самой кнопки
+        const btnWidth = noBtn.offsetWidth;
+        const btnHeight = noBtn.offsetHeight;
+        
+        // Доступное пространство внутри wrapper (с учетом отступов)
+        const maxLeft = wrapper.clientWidth - btnWidth - 10;
+        const maxTop = wrapper.clientHeight - btnHeight - 10;
+        
+        // Генерируем случайные координаты (но не выходим за пределы)
+        let newLeft = Math.random() * maxLeft;
+        let newTop = Math.random() * maxTop;
+        
+        // Ограничиваем минимум 5px от краев
+        newLeft = Math.max(5, Math.min(newLeft, maxLeft));
+        newTop = Math.max(5, Math.min(newTop, maxTop));
+        
+        // Применяем position: absolute внутри relative-контейнера
+        noContainer.style.position = 'relative';
+        noBtn.style.position = 'absolute';
+        noBtn.style.left = newLeft + 'px';
+        noBtn.style.top = newTop + 'px';
+    }
+    
+    // Сброс позиции (на случай, если понадобится, но не обязательно)
+    function resetNoButtonPosition() {
+        noBtn.style.position = '';
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+        noContainer.style.position = '';
+    }
+    
+    // Добавляем событие наведения на кнопку "Нет"
+    noBtn.addEventListener('mouseenter', function() {
+        moveNoButton();
+    });
+    
+    // Для мобильных устройств: при касании тоже убегаем
+    noBtn.addEventListener('touchstart', function(e) {
+        e.preventDefault();  // Чтобы не вызвало сразу клик
+        moveNoButton();
+    });
+    
+    // Обработчик для кнопки "ДА" - показать романтичное сообщение
+    yesBtn.addEventListener('click', function() {
+        // Создаём overlay
+        const overlay = document.createElement('div');
+        overlay.className = 'success-overlay';
+        overlay.innerHTML = `
+            <div class="success-card">
+                <div style="font-size: 4rem;">🎉❤️😍</div>
+                <h2>Ура! Я так рад(а)! 💖</h2>
+                <p style="font-size: 1.2rem; margin: 20px 0;">Ты сделал(а) мой день! Жду нашей встречи ✨</p>
+                <button class="close-btn" id="closeOverlay">Закрыть →</button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        
+        // Закрытие по кнопке
+        const closeBtn = overlay.querySelector('#closeOverlay');
+        closeBtn.addEventListener('click', function() {
+            overlay.remove();
+        });
+        
+        // Также закрытие по клику вне карточки (на оверлей)
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) {
+                overlay.remove();
+            }
+        });
+    });
+    
+    // Защита от случайного нажатия на "НЕТ", если всё же поймали
+    noBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        // Показываем легкое уведомление (не злое, с юмором)
+        const toast = document.createElement('div');
+        toast.innerText = '😜 Ха-ха, не получится! Нажми "ДА" 😘';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '30px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.backgroundColor = '#ff9800';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 24px';
+        toast.style.borderRadius = '50px';
+        toast.style.fontWeight = 'bold';
+        toast.style.zIndex = '2000';
+        toast.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+        toast.style.fontSize = '1rem';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 500);
+        }, 1500);
+        
+        // И снова убегаем!
+        moveNoButton();
+    });
+    
+    // Небольшая адаптация при ресайзе окна: если кнопка ушла за пределы, вернуть в зону
+    window.addEventListener('resize', function() {
+        if (noBtn.style.position === 'absolute') {
+            const wrapper = document.querySelector('.buttons-wrapper');
+            const noContainer = document.querySelector('.no-btn-container');
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            let currentLeft = parseFloat(noBtn.style.left);
+            let currentTop = parseFloat(noBtn.style.top);
+            const maxLeft = wrapper.clientWidth - btnWidth - 10;
+            const maxTop = wrapper.clientHeight - btnHeight - 10;
+            
+            if (currentLeft > maxLeft) currentLeft = maxLeft;
+            if (currentTop > maxTop) currentTop = maxTop;
+            if (currentLeft < 5) currentLeft = 5;
+            if (currentTop < 5) currentTop = 5;
+            
+            noBtn.style.left = currentLeft + 'px';
+            noBtn.style.top = currentTop + 'px';
+        }
+    });
+</script>
+</body>
+</html>
